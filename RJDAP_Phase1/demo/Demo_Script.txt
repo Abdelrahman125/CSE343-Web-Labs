@@ -1,0 +1,151 @@
+Five-minute captioned walkthrough: 20 scenes, 15 seconds each.
+Not a live screen capture. Log excerpts and measurements are genuine.
+
+00:00 - Project 2: Aster Dispatch
+One dispatcher. Four worker programs.
+1,000 calculation tasks over UDP.
+
+Captioned demonstration using actual recorded baseline evidence.
+No audio. No simulated packet-loss results.
+
+00:15 - What are we building?
+The dispatcher is the manager of a task queue.
+Each worker calculates the job it receives and returns an answer.
+
+The project focuses on the communication protocol,
+not a complicated computation application.
+
+00:30 - Why UDP needs our rules
+UDP does not establish a TCP-style connection or promise delivery.
+
+We add task IDs, acknowledgments, retries and timeouts.
+If a result arrives again, the server must count it only once.
+
+00:45 - The prototype files
+protocol.py: shared binary packet format
+compute.py: deterministic SHA-256 calculation
+server.py: dispatcher and result table
+worker.py: computation, answer cache and result retry
+run_baseline.py: automated five-process experiment
+
+01:00 - Run the complete baseline
+Linux: python3 run_baseline.py --out results/my_baseline
+Windows: py -3 run_baseline.py --out results/my_baseline
+
+This starts a server and four workers for five repetitions.
+Use a fresh output directory every time.
+
+01:15 - Server startup evidence
+Dispatcher ready ('127.0.0.1', 36058)
+Completed 1000/1000 unique tasks
+
+The automated runner waits for the ready file, reads the
+allocated UDP port, and starts four uniquely identified workers.
+
+01:30 - Workers register first
+RECEIVED WORKER_JOIN    worker=1 bytes=24
+SENT     WELCOME        worker=1 bytes=24
+RECEIVED WORKER_JOIN    worker=4 bytes=24
+SENT     WELCOME        worker=4 bytes=24
+RECEIVED WORKER_JOIN    worker=2 bytes=24
+SENT     WELCOME        worker=2 bytes=24
+RECEIVED WORKER_JOIN    worker=3 bytes=24
+SENT     WELCOME        worker=3 bytes=24
+
+The server waits until all four worker IDs have registered.
+
+01:45 - One task, end to end
+SENT     TASK_DISPATCH  task=1 worker=1 attempt=1 bytes=32
+RECEIVED TASK_RESULT    task=1 worker=1 attempt=1 bytes=56
+SENT     ACK_RESULT     task=1 worker=1 attempt=1 bytes=24
+
+Task dispatch is 32 bytes; result is 56 bytes; ACK is 24 bytes.
+These lines come from the actual server.jsonl capture.
+
+02:00 - What does a worker calculate?
+Task t: start = (t - 1) x 200; count = 200.
+Encode each integer as an unsigned 64-bit big-endian value.
+Hash the concatenated values with SHA-256.
+
+Return the 32-byte digest. The server verifies the digest.
+
+02:15 - A custom binary header
+Packing format: !2sBBIIIHHI
+Protocol ID 2 B | Version 1 B | Message type 1 B
+Run ID 4 B | Task ID 4 B | Worker ID 4 B
+Attempt number 2 B | Payload length 2 B | CRC-32 4 B
+
+Whole application datagram is limited to 512 bytes.
+
+02:30 - An actual wire message
+4144010300058229000000010000000100010008f09d95eb
+00000000000000c8
+
+Magic: 4144 = AD. Version: 01. Message type: 03.
+See the Mini-RFC for exact offsets and field meanings.
+
+02:45 - The message vocabulary
+WORKER_JOIN / WELCOME: initialize a worker.
+HEARTBEAT: periodic liveness indication.
+TASK_DISPATCH: deliver a calculation request.
+TASK_RESULT / ACK_RESULT: return and confirm the answer.
+STOP: finish the experiment.
+
+03:00 - Task states
+PENDING -> ASSIGNED -> COMPLETED
+
+An assignment timeout returns the task to PENDING.
+A matching duplicate result stays COMPLETED and is re-ACKed.
+It never creates another completed-result entry.
+
+03:15 - Proposed design choices
+Run-scoped completion key: (Run_ID, Task_ID).
+Different experiment IDs are rejected.
+
+Workers cache answers per task, but track ACKs per attempt.
+Repeated assignments can reuse the retained answer.
+These are combinations of known ideas; explain your choices.
+
+03:30 - Result retry and task timeout
+Workers retry unacknowledged results after 300 ms.
+Heartbeats run every 500 ms; assignment timeout is 1 s.
+The dispatcher records each verified task result once.
+
+Loss, delay and crash acceptance testing remains Phase 2.
+
+03:45 - All four workers calculated
+Worker 1: 251 computations; 0 cached replies
+Worker 2: 249 computations; 0 cached replies
+Worker 3: 252 computations; 0 cached replies
+Worker 4: 248 computations; 0 cached replies
+
+The baseline runner asserts a total of exactly 1,000 executions.
+
+04:00 - Five measured baseline runs
+Every run: 1,000 independently verified results; four workers.
+Zero duplicate computations; zero reassignments.
+
+Completion time: min 0.0769 s / median 0.0796 s / max 0.0836 s.
+No artificial network impairment was applied.
+
+04:15 - Inspect and reproduce the evidence
+evidence/baseline/run_01/server.jsonl
+evidence/baseline/run_01/worker_1.jsonl
+evidence/baseline/measurements.csv
+evidence/baseline/environment_and_summary.json
+
+Logs include timestamps, endpoints, IDs, lengths and packet hex.
+
+04:30 - What remains for Phase 2?
+Implement and test payload fragmentation.
+Test a worker crash, 10% loss and 150 ms server-outbound delay.
+Collect real packet captures, repeated measurements and graphs.
+
+Current evidence is Linux loopback; Windows is not yet executed.
+
+04:45 - Phase 1 submission checklist
+Review the two-page proposal and Mini-RFC sections 1-3.
+Fill team names and IDs; understand and customize the code.
+Run the baseline on your own computer.
+Upload your reviewed demo with anyone-with-link viewing.
+Paste the working online video link into README.txt.
