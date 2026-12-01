@@ -1,8 +1,0 @@
-{
-  "worker_id": 4,
-  "executions": 243,
-  "cache_hits": 0,
-  "compute_time_ms": 5.450673998439015,
-  "worker_idle_time_ms": 1590.5612180015396,
-  "unacknowledged_results": 0
-}

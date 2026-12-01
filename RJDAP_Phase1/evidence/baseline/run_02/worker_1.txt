@@ -1,1 +1,0 @@
-Worker 1: 247 computations, 0 cached replies
