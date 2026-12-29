@@ -15,6 +15,7 @@ The Mini Twitter API from Lab 9 (Express + MongoDB), now running in Docker and t
 | `server.js` | Reads `PORT` and `MONGO_URI`, starts the server, connects to MongoDB |
 | `app.test.js` | Tests `GET /api/health` with Jest and Supertest |
 | `Dockerfile` | Builds the backend image |
+| `Lab10_Report.pdf` | Lab report with screenshots |
 | `compose.yaml` | Runs the backend and MongoDB together |
 | `../.github/workflows/ci.yml` | CI: install, test, build the image, run it alone and with Compose |
 
