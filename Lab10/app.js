@@ -1,9 +1,13 @@
 const express = require("express");
 const mongoose = require("mongoose");
+const cors = require("cors");
 
 const app = express();
 
 app.use(express.json());
+
+// allow the React frontend (CLIENT_URL) to call this API
+app.use(cors({ origin: process.env.CLIENT_URL }));
 
 // serve the front-end page (public/posts.html)
 app.use(express.static("public"));
