@@ -5,7 +5,7 @@ Abdelrahman Emad Fawzy – 24P0026
 
 The Mini Twitter API from Lab 9 (Express + MongoDB), now running in Docker and tested by GitHub Actions on every push.
 
-**Live on Railway:** https://cse343-web-labs-production.up.railway.app/api/health · [Demo page](https://cse343-web-labs-production.up.railway.app/posts.html)
+**Live on Railway:** [React frontend](https://frontend-production-e9082c47.up.railway.app) · [Backend health check](https://cse343-web-labs-production.up.railway.app/api/health)
 
 ## Files
 
