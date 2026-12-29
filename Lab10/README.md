@@ -5,6 +5,8 @@ Abdelrahman Emad Fawzy – 24P0026
 
 The Mini Twitter API from Lab 9 (Express + MongoDB), now running in Docker and tested by GitHub Actions on every push.
 
+**Live on Railway:** https://cse343-web-labs-production.up.railway.app/api/health · [Demo page](https://cse343-web-labs-production.up.railway.app/posts.html)
+
 ## Files
 
 | File | Purpose |
@@ -14,7 +16,7 @@ The Mini Twitter API from Lab 9 (Express + MongoDB), now running in Docker and t
 | `app.test.js` | Tests `GET /api/health` with Jest and Supertest |
 | `Dockerfile` | Builds the backend image |
 | `compose.yaml` | Runs the backend and MongoDB together |
-| `../.github/workflows/ci.yml` | CI: install, test, build the image, run it with Compose |
+| `../.github/workflows/ci.yml` | CI: install, test, build the image, run it alone and with Compose |
 
 All commands below are run inside the `Lab10` folder.
 

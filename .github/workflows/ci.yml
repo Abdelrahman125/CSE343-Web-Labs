@@ -23,6 +23,11 @@ jobs:
       - run: npm test
       - name: Docker build check
         run: docker build -t first-time .
+      - name: Docker run check
+        run: |
+          docker run -d -p 5000:5000 --name api first-time
+          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 http://localhost:5000/api/health
+          docker rm -f api
       - name: Run backend + MongoDB with Docker Compose
         run: |
           docker compose up --build --detach --wait
